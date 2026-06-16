@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+
+body{
+margin:0;
+background:transparent;
+font-family:Arial;
+overflow:hidden;
+}
+
+.board{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+width:92%;
+max-width:1100px;
+height:82px;
+display:flex;
+border-radius:14px;
+overflow:hidden;
+}
+
+.team{
+flex:1;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+font-size:25px;
+font-weight:bold;
+color:white;
+}
+
+.home{ background:#003087; }
+.away{ background:#75002b; }
+
+.logo{
+width:55px;
+height:55px;
+object-fit:contain;
+}
+
+.middle{
+width:230px;
+background:linear-gradient(#111,#000);
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+}
+
+.score{
+font-size:36px;
+font-weight:bold;
+}
+
+.time{
+font-size:18px;
+}
+
+.period{
+width:65px;
+background:#050505;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+}
+
+/* TRY BANNER FULL WIDTH */
+#try{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+width:92%;
+max-width:1100px;
+height:82px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:50px;
+font-weight:900;
+color:white;
+opacity:0;
+z-index:50;
+border-radius:14px;
+}
+
+.showTry{
+animation:tryAnim 3.5s forwards;
+}
+
+@keyframes tryAnim{
+0%{opacity:0; transform:translateX(-50%) scale(.85);}
+15%{opacity:1; transform:translateX(-50%) scale(1);}
+85%{opacity:1;}
+100%{opacity:0;}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="board">
+
+<div id="homeBox" class="team home">
+<img id="homeLogo" class="logo" src="nsw.png">
+<span id="homeName">NSW</span>
+</div>
+
+<div class="middle">
+<div class="score">
+<span id="homeScore">0</span> - <span id="awayScore">0</span>
+</div>
+<div id="clock" class="time">15:00</div>
+</div>
+
+<div id="awayBox" class="team away">
+<span id="awayName">QLD</span>
+<img id="awayLogo" class="logo" src="qld.png">
+</div>
+
+<div id="period" class="period">H1</div>
+
+</div>
+
+<div id="try">TRY</div>
+
+<script>
+
+function get(){
+return JSON.parse(localStorage.getItem("scoreboard"));
+}
+
+function save(d){
+localStorage.setItem("scoreboard",JSON.stringify(d));
+}
+
+if(!localStorage.scoreboard){
+save({
+home:{name:"NSW",score:0},
+away:{name:"QLD",score:0},
+time:900,
+running:false,
+period:"H1",
+try:""
+});
+}
+
+function format(t){
+let m=Math.floor(t/60);
+let s=t%60;
+return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function update(){
+let d=get();
+
+homeScore.textContent=d.home.score;
+awayScore.textContent=d.away.score;
+clock.textContent=format(d.time);
+period.textContent=d.period;
+
+if(d.try){
+let banner=document.getElementById("try");
+banner.style.background = d.try==="home" ? "#003087" : "#75002b";
+
+banner.classList.remove("showTry");
+void banner.offsetWidth;
+banner.classList.add("showTry");
+
+d.try="";
+save(d);
+}
+}
+
+setInterval(update,200);
+
+setInterval(()=>{
+let d=get();
+if(d.running && d.time>0){
+d.time--;
+save(d);
+}
+},1000);
+
+</script>
+
+</body>
+</html>

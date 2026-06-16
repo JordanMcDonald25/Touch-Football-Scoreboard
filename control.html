@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+
+body{
+margin:0;
+background:#050505;
+color:white;
+font-family:Arial;
+padding:10px;
+}
+
+.card{
+background:#161616;
+border-radius:18px;
+padding:12px;
+margin-bottom:12px;
+}
+
+h2{
+margin:5px 0;
+font-size:16px;
+}
+
+button{
+width:48%;
+height:50px;
+margin:4px;
+border:0;
+border-radius:12px;
+background:#262626;
+color:white;
+font-size:16px;
+font-weight:bold;
+}
+
+.full{
+width:100%;
+}
+
+.homeBtn{ background:#003087; }
+.awayBtn{ background:#75002b; }
+
+input{
+width:100%;
+padding:12px;
+font-size:18px;
+border-radius:10px;
+background:#222;
+color:white;
+border:0;
+box-sizing:border-box;
+}
+
+.row{
+display:flex;
+flex-wrap:wrap;
+justify-content:space-between;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>NSW</h2>
+<div class="row">
+<button class="homeBtn" onclick="score('home',1)">+1</button>
+<button onclick="score('home',-1)">-1</button>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>QLD</h2>
+<div class="row">
+<button class="awayBtn" onclick="score('away',1)">+1</button>
+<button onclick="score('away',-1)">-1</button>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Clock</h2>
+
+<input id="minutes" type="number" value="15">
+
+<button class="full" onclick="setTime()">SET TIME</button>
+<button class="full" onclick="half('H1')">START HALF 1</button>
+<button class="full" onclick="half('H2')">START HALF 2</button>
+<button class="full" onclick="toggle()">START / PAUSE</button>
+<button class="full" onclick="resetClock()">RESET</button>
+
+</div>
+
+<script>
+
+function get(){
+return JSON.parse(localStorage.getItem("scoreboard"));
+}
+
+function save(d){
+localStorage.setItem("scoreboard",JSON.stringify(d));
+}
+
+function score(team,val){
+let d=get();
+d[team].score += val;
+
+if(val>0){
+d.try=team;
+}
+
+save(d);
+}
+
+function setTime(){
+let d=get();
+let mins=document.getElementById("minutes").value;
+d.time=mins*60;
+save(d);
+}
+
+function half(p){
+let d=get();
+d.period=p;
+d.running=true;
+save(d);
+}
+
+function toggle(){
+let d=get();
+d.running=!d.running;
+save(d);
+}
+
+function resetClock(){
+let d=get();
+let mins=document.getElementById("minutes").value;
+d.time=mins*60;
+d.running=false;
+save(d);
+}
+
+</script>
+
+</body>
+</html>
